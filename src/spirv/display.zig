@@ -56,6 +56,9 @@ pub const DisplayCtx = struct {
 
                 try writer.print("\n", .{});
             },
+            .fadd => |fadd| {
+                try writer.print("%{} = OpFAdd %{} %{} %{}\n", .{ fadd.result_id, fadd.result_type, fadd.operand_1, fadd.operand_2 });
+            },
             .member_name => |member| {
                 try writer.print("OpMemberName %{} {} \"{s}\"\n", .{ member.type, member.member, member.name });
             },

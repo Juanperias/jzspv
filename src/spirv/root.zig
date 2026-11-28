@@ -57,6 +57,16 @@ pub const SpirVOp = struct {
                     },
                 };
             },
+            .OpFAdd => {
+                return SpirVIns{
+                    .fadd = .{
+                        .result_type = self.operands.items[0],
+                        .result_id = self.operands.items[1],
+                        .operand_1 = self.operands.items[2],
+                        .operand_2 = self.operands.items[3],
+                    },
+                };
+            },
             .OpLoad => {
                 return SpirVIns{
                     .load = .{

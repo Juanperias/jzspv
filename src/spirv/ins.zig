@@ -14,6 +14,12 @@ pub const SpirVIns = union(enum) {
         id_target: u32,
         name: []const u8,
     },
+    fadd: struct {
+        result_type: u32,
+        result_id: u32,
+        operand_1: u32,
+        operand_2: u32,
+    },
     entry_point: struct {
         execution_model: spv.SpvExecutionModel,
         entry_point: u32,
