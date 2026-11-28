@@ -64,7 +64,7 @@ pub const DisplayCtx = struct {
             },
             .loop_merge => |lm| {
                 try writer.print("OpLoopMerge %{} %{} {s}", .{ lm.merge_block, lm.continue_target, @tagName(lm.loop_control) });
-x
+
                 for (lm.loop_control_params) |param| {
                     try writer.print(" {}", .{param});
                 }
