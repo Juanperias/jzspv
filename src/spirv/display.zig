@@ -186,6 +186,9 @@ pub const DisplayCtx = struct {
             .store => |store| {
                 try writer.print("OpStore %{} %{}\n", .{ store.pointer, store.object });
             },
+            .type_array => |array| {
+                try writer.print("%{} = OpTypeArray %{} %{}\n", .{ array.result_id, array.element_type, array.length });
+            },
             .type_vector => |vec| {
                 try writer.print("%{} = OpTypeVector %{} {}\n", .{ vec.result_id, vec.component_type, vec.component_count });
             },

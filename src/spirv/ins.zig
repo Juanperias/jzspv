@@ -73,6 +73,11 @@ pub const SpirVIns = union(enum) {
         width: u32,
         signedness: u32,
     },
+    type_array: struct {
+        result_id: u32,
+        element_type: u32,
+        length: u32,
+    },
     type_pointer: struct {
         result_id: u32,
         storage_class: spv.SpvStorageClass,

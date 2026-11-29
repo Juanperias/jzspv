@@ -344,6 +344,15 @@ pub const SpirVOp = struct {
                     .name = .{ .id_target = self.operands.items[0], .name = raw[0..detect_spv_string_end(raw)] },
                 };
             },
+            .OpTypeArray => {
+                return SpirVIns{
+                    .type_array = .{
+                        .result_id = self.operands.items[0],
+                        .element_type = self.operands.items[1],
+                        .length = self.operands.items[2],
+                    },
+                };
+            },
             .OpMemberDecorate => {
                 const decoration: spv.SpvDecoration = @fromBackingInt(self.operands.items[2]);
 
