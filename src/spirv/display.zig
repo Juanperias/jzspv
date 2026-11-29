@@ -175,7 +175,7 @@ pub const DisplayCtx = struct {
                 try writer.print("OpReturn\n", .{});
             },
             .type_int => |int| {
-                try writer.print("%{} = OpTypeInt {} {}", .{ int.result_id, int.width, int.signedness });
+                try writer.print("%{} = OpTypeInt {} {}\n", .{ int.result_id, int.width, int.signedness });
             },
             .type_pointer => |ptr| {
                 try writer.print("%{} = OpTypePointer {s} %{}\n", .{ ptr.result_id, @tagName(ptr.storage_class), ptr.ty });
