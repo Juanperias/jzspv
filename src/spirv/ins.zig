@@ -93,6 +93,10 @@ pub const SpirVIns = union(enum) {
         component_type: u32,
         component_count: u32,
     },
+    constant_null: struct {
+        result_type: u32,
+        result_id: u32,
+    },
     constant: struct {
         result_type: u32,
         result_id: u32,

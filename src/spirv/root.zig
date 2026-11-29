@@ -372,6 +372,14 @@ pub const SpirVOp = struct {
                     },
                 };
             },
+            .OpConstantNull => {
+                return SpirVIns{
+                    .constant_null = .{
+                        .result_type = self.operands.items[0],
+                        .result_id = self.operands.items[1],
+                    },
+                };
+            },
             .OpExecutionMode => {
                 const literals: []const u32 = if (self.operands.items.len > 2) self.operands.items[2..] else &.{};
 

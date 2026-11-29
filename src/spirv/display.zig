@@ -192,6 +192,9 @@ pub const DisplayCtx = struct {
             .type_vector => |vec| {
                 try writer.print("%{} = OpTypeVector %{} {}\n", .{ vec.result_id, vec.component_type, vec.component_count });
             },
+            .constant_null => |const_null| {
+                try writer.print("%{} = OpConstantNull %{}\n", .{ const_null.result_id, const_null.result_type });
+            },
             .member_decorate => |dec| {
                 try writer.print("OpMemberDecorate %{} {} {s}", .{ dec.structure_type, dec.member, @tagName(dec.decoration) });
 
