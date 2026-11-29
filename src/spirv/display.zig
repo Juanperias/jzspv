@@ -150,7 +150,13 @@ pub const DisplayCtx = struct {
                 try writer.print("OpName %{} \"{s}\"\n", .{ name.id_target, name.name });
             },
             .execution_mode => |exe| {
-                try writer.print("OpExecutionMode %{} {s}\n", .{ exe.entry_point, @tagName(exe.mode) });
+                try writer.print("OpExecutionMode %{} {s}", .{ exe.entry_point, @tagName(exe.mode) });
+
+                for (exe.literals) |literal| {
+                    try writer.print(" {}", .{literal});
+                }
+
+                try writer.print("\n", .{});
             },
             .entry_point => |entry| {
                 try writer.print("OpEntryPoint {s} %{} \"{s}\"", .{ @tagName(entry.execution_model), entry.entry_point, entry.name });

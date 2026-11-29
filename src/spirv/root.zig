@@ -364,10 +364,13 @@ pub const SpirVOp = struct {
                 };
             },
             .OpExecutionMode => {
+                const literals: []const u32 = if (self.operands.items.len > 2) self.operands.items[2..] else &.{};
+
                 return SpirVIns{
                     .execution_mode = .{
                         .entry_point = self.operands.items[0],
                         .mode = @fromBackingInt(self.operands.items[1]),
+                        .literals = literals,
                     },
                 };
             },

@@ -36,6 +36,7 @@ pub const SpirVIns = union(enum) {
     execution_mode: struct {
         entry_point: u32,
         mode: spv.SpvExecutionMode,
+        literals: []const u32,
     },
     store: struct {
         pointer: u32,
