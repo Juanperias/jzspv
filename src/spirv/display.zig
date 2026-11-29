@@ -153,7 +153,17 @@ pub const DisplayCtx = struct {
                 try writer.print("OpExecutionMode %{} {s}\n", .{ exe.entry_point, @tagName(exe.mode) });
             },
             .entry_point => |entry| {
-                try writer.print("OpEntryPoint {s} %{} \"{s}\" %{} %{}\n", .{ @tagName(entry.execution_model), entry.entry_point, entry.name, entry.interface_id_1, entry.interface_id_2 });
+                try writer.print("OpEntryPoint {s} %{} \"{s}\"", .{ @tagName(entry.execution_model), entry.entry_point, entry.name });
+
+                if (entry.interface_id_1) |interface| {
+                    try writer.print(" %{}", .{interface});
+                }
+
+                if (entry.interface_id_2) |interface| {
+                    try writer.print(" %{}", .{interface});
+                }
+
+                try writer.print("\n", .{});
             },
             ._return => {
                 try writer.print("OpReturn\n", .{});

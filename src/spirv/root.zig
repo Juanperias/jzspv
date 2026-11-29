@@ -282,8 +282,13 @@ pub const SpirVOp = struct {
             },
             .OpEntryPoint => {
                 // WAIT!!!!!!!! MAGIC NUMBER DETECTED!!!!!!!!!!!!!!! THE 2 IS BECAUSE DE STRING STARTS AT POSITION 2
-                const name_len = 2 + detect_spv_string_end_operands(self.operands.items[2..]);
-                const name = std.mem.sliceAsBytes(self.operands.items[2..name_len]);
+                const name_len = detect_spv_string_end_operands(self.operands.items[2..]);
+                const name_end = name_len + 2;
+
+                const name = std.mem.sliceAsBytes(self.operands.items[2 .. 2 + name_len]);
+
+                const interface_id_1: ?u32 = if (name_end + 2 >= self.operands.items.len) null else self.operands.items[name_end + 1];
+                const interface_id_2: ?u32 = if (name_end + 3 >= self.operands.items.len) null else self.operands.items[name_end + 2];
 
                 return SpirVIns{
                     .entry_point = .{
@@ -291,8 +296,8 @@ pub const SpirVOp = struct {
                         .entry_point = self.operands.items[1],
                         .name = name,
                         // TODO NOTE: this code can be buggy
-                        .interface_id_1 = self.operands.items[name_len + 1],
-                        .interface_id_2 = self.operands.items[name_len + 2],
+                        .interface_id_1 = interface_id_1,
+                        .interface_id_2 = interface_id_2,
                     },
                 };
             },
@@ -483,7 +488,10 @@ pub fn detect_spv_string_end_operands(spv_operands: []const u32) usize {
     for (spv_operands) |spv_operand| {
         const m: []const u8 = std.mem.asBytes(&spv_operand);
 
-        if (m[0] == 0 or m[1] == 0 or m[2] == 0 or m[3] == 0) {
+        if (m[0] == 0 and m[1] == 0 and m[2] == 0 and m[3] == 0) {
+            break;
+        } else if (m[0] == 0 or m[1] == 0 or m[2] == 0 or m[3] == 0) {
+            end += 1;
             break;
         }
 
