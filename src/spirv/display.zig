@@ -161,11 +161,7 @@ pub const DisplayCtx = struct {
             .entry_point => |entry| {
                 try writer.print("OpEntryPoint {s} %{} \"{s}\"", .{ @tagName(entry.execution_model), entry.entry_point, entry.name });
 
-                if (entry.interface_id_1) |interface| {
-                    try writer.print(" %{}", .{interface});
-                }
-
-                if (entry.interface_id_2) |interface| {
+                for (entry.interfaces) |interface| {
                     try writer.print(" %{}", .{interface});
                 }
 

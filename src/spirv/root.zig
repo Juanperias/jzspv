@@ -285,19 +285,16 @@ pub const SpirVOp = struct {
                 const name_len = detect_spv_string_end_operands(self.operands.items[2..]);
                 const name_end = name_len + 2;
 
-                const name = std.mem.sliceAsBytes(self.operands.items[2 .. 2 + name_len]);
+                const name = std.mem.sliceAsBytes(self.operands.items[2..name_end]);
 
-                const interface_id_1: ?u32 = if (name_end + 2 >= self.operands.items.len) null else self.operands.items[name_end + 1];
-                const interface_id_2: ?u32 = if (name_end + 3 >= self.operands.items.len) null else self.operands.items[name_end + 2];
+                const interfaces = if (name_end + 1 >= self.operands.items.len) &.{} else self.operands.items[name_end + 1 ..];
 
                 return SpirVIns{
                     .entry_point = .{
                         .execution_model = @fromBackingInt(self.operands.items[0]),
                         .entry_point = self.operands.items[1],
                         .name = name,
-                        // TODO NOTE: this code can be buggy
-                        .interface_id_1 = interface_id_1,
-                        .interface_id_2 = interface_id_2,
+                        .interfaces = interfaces,
                     },
                 };
             },
