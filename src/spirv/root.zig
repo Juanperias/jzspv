@@ -76,6 +76,11 @@ pub const SpirVOp = struct {
                     },
                 };
             },
+            .OpTypeSampler => {
+                return SpirVIns{
+                    .type_sampler = self.operands.items[0],
+                };
+            },
             .OpTypeFunction => {
                 const parameters: []const u32 = if (self.operands.items.len > 2) self.operands.items[2..] else &[_]u32{};
 
@@ -316,6 +321,17 @@ pub const SpirVOp = struct {
                     .source = .{
                         .source_lang = source_language,
                         .version = version,
+                    },
+                };
+            },
+            .OpConstantComposite => {
+                const constituents = if (self.operands.items.len > 2) self.operands.items[2..] else &.{};
+
+                return SpirVIns{
+                    .constant_composite = .{
+                        .result_type = self.operands.items[0],
+                        .result_id = self.operands.items[1],
+                        .constituents = constituents,
                     },
                 };
             },

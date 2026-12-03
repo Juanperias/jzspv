@@ -37,10 +37,16 @@ pub const SpirVIns = union(enum) {
         mode: spv.SpvExecutionMode,
         literals: []const u32,
     },
+    constant_composite: struct {
+        result_type: u32,
+        result_id: u32,
+        constituents: []const u32,
+    },
     store: struct {
         pointer: u32,
         object: u32,
     },
+    type_sampler: u32,
     load: struct {
         result_type: u32,
         result_id: u32,

@@ -32,6 +32,18 @@ pub const DisplayCtx = struct {
             .type_void => |v| {
                 try writer.print("%{} = OpTypeVoid\n", .{v});
             },
+            .constant_composite => |composite| {
+                try writer.print("%{} = OpConstantComposite %{}", .{ composite.result_id, composite.result_type });
+
+                for (composite.constituents) |constituent| {
+                    try writer.print(" %{}", .{constituent});
+                }
+
+                try writer.print("\n", .{});
+            },
+            .type_sampler => |sampler| {
+                try writer.print("%{} = OpTypeSampler\n", .{sampler});
+            },
             .type_bool => |v| {
                 try writer.print("%{} = OpTypeBool\n", .{v});
             },
