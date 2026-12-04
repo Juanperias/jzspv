@@ -269,6 +269,19 @@ pub const SpirVOp = struct {
                     },
                 };
             },
+            .OpExtInst => {
+                const operands: []const u32 = if (self.operands.items.len > 4) self.operands.items[4..] else &.{};
+
+                return SpirVIns{
+                    .ext_inst = .{
+                        .result_type = self.operands.items[0],
+                        .result_id = self.operands.items[1],
+                        .set = self.operands.items[2],
+                        .instruction = self.operands.items[3],
+                        .operands = operands,
+                    },
+                };
+            },
             .OpMemberName => {
                 const raw = std.mem.sliceAsBytes(self.operands.items[2..]);
 

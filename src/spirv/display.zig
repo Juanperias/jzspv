@@ -152,6 +152,15 @@ pub const DisplayCtx = struct {
             .ext_inst_import => |ins_import| {
                 try writer.print("%{} = OpExtInstImport \"{s}\"\n", .{ ins_import.result_id, ins_import.name });
             },
+            .ext_inst => |ext| {
+                try writer.print("%{} = OpExtInst %{} %{} {}", .{ ext.result_id, ext.result_type, ext.set, ext.instruction });
+
+                for (ext.operands) |operand| {
+                    try writer.print(" %{}", .{operand});
+                }
+
+                try writer.print("\n", .{});
+            },
             .source => |s| {
                 try writer.print("OpSource {s} {}\n", .{ @tagName(s.source_lang), s.version });
             },
