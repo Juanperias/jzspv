@@ -99,6 +99,15 @@ pub const DisplayCtx = struct {
 
                 try writer.print("\n", .{});
             },
+            .spec_constant_composite => |spec| {
+                try writer.print("%{} = OpSpecConstantComposite %{}", .{ spec.result_id, spec.result_type });
+
+                for (spec.constituents) |constituent| {
+                    try writer.print(" %{}", .{constituent});
+                }
+
+                try writer.print("\n", .{});
+            },
             .composite_construct => |composite| {
                 try writer.print("%{} = OpCompositeConstruct %{}", .{ composite.result_id, composite.result_type });
 
