@@ -108,6 +108,9 @@ pub const DisplayCtx = struct {
 
                 try writer.print("\n", .{});
             },
+            .iadd => |iadd| {
+                try writer.print("%{} = OpIAdd %{} %{} %{}\n", .{ iadd.result_id, iadd.result_type, iadd.operand_1, iadd.operand_2 });
+            },
             .spec_constant_op => |spec| {
                 const opcode_name = @tagName(spec.opcode);
 
