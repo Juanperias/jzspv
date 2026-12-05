@@ -108,6 +108,17 @@ pub const DisplayCtx = struct {
 
                 try writer.print("\n", .{});
             },
+            .spec_constant_op => |spec| {
+                const opcode_name = @tagName(spec.opcode);
+
+                try writer.print("%{} = OpSpecConstantOp %{} {s}", .{ spec.result_id, spec.result_type, opcode_name[2..] });
+
+                for (spec.operands) |operand| {
+                    try writer.print(" %{}", .{operand});
+                }
+
+                try writer.print("\n", .{});
+            },
             .composite_construct => |composite| {
                 try writer.print("%{} = OpCompositeConstruct %{}", .{ composite.result_id, composite.result_type });
 

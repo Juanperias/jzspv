@@ -276,6 +276,18 @@ pub const SpirVOp = struct {
                     .spec_constant_composite = .{ .result_type = self.operands.items[0], .result_id = self.operands.items[1], .constituents = constituents },
                 };
             },
+            .OpSpecConstantOp => {
+                const operands: []const u32 = if (self.operands.items.len > 3) self.operands.items[3..] else &.{};
+
+                return SpirVIns{
+                    .spec_constant_op = .{
+                        .result_type = self.operands.items[0],
+                        .result_id = self.operands.items[1],
+                        .opcode = @fromBackingInt(@intCast(self.operands.items[2])),
+                        .operands = operands,
+                    },
+                };
+            },
             .OpExtInst => {
                 const operands: []const u32 = if (self.operands.items.len > 4) self.operands.items[4..] else &.{};
 
