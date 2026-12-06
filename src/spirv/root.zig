@@ -28,6 +28,10 @@ pub const SpirVOp = struct {
     pub fn decode(self: *SpirVOp) SpirVError!SpirVIns {
         switch (self.raw.opcode()) {
             .OpCapability => {
+                if (self.raw.wc() < 2) {
+                    return SpirVError.InvalidWC;
+                }
+
                 const capability: spv.SpvCapability = @fromBackingInt(self.operands.items[0]);
 
                 return .{
@@ -35,11 +39,19 @@ pub const SpirVOp = struct {
                 };
             },
             .OpLabel => {
+                if (self.raw.wc() < 2) {
+                    return SpirVError.InvalidWC;
+                }
+
                 return SpirVIns{
                     .label = self.operands.items[0],
                 };
             },
             .OpTypeVector => {
+                if (self.raw.wc() < 4) {
+                    return SpirVError.InvalidWC;
+                }
+
                 return SpirVIns{
                     .type_vector = .{
                         .result_id = self.operands.items[0],
@@ -49,15 +61,25 @@ pub const SpirVOp = struct {
                 };
             },
             .OpConstant => {
+                if (self.raw.wc() < 4) {
+                    return SpirVError.InvalidWC;
+                }
+
                 return SpirVIns{
                     .constant = .{
                         .result_type = self.operands.items[0],
                         .result_id = self.operands.items[1],
+                        // ...ups, this can take more than one word
+                        // TODO(Juanperias): Detect type and read the words depending on the type
                         .val = self.operands.items[2],
                     },
                 };
             },
             .OpFAdd => {
+                if (self.raw.wc() < 5) {
+                    return SpirVError.InvalidWC;
+                }
+
                 return SpirVIns{
                     .fadd = .{
                         .result_type = self.operands.items[0],
@@ -68,6 +90,10 @@ pub const SpirVOp = struct {
                 };
             },
             .OpLoad => {
+                if (self.raw.wc() < 4) {
+                    return SpirVError.InvalidWC;
+                }
+
                 return SpirVIns{
                     .load = .{
                         .result_type = self.operands.items[0],
@@ -77,12 +103,16 @@ pub const SpirVOp = struct {
                 };
             },
             .OpTypeSampler => {
+                if (self.raw.wc() < 2) {
+                    return SpirVError.InvalidWC;
+                }
+
                 return SpirVIns{
                     .type_sampler = self.operands.items[0],
                 };
             },
             .OpTypeImage => {
-                if (self.raw.wc < 9) {
+                if (self.raw.wc() < 9) {
                     return SpirVError.InvalidWC;
                 }
 
@@ -103,6 +133,10 @@ pub const SpirVOp = struct {
                 };
             },
             .OpTypeFunction => {
+                if (self.raw.wc() < 3) {
+                    return SpirVError.InvalidWC;
+                }
+
                 const parameters: []const u32 = if (self.operands.items.len > 2) self.operands.items[2..] else &[_]u32{};
 
                 return SpirVIns{
@@ -114,6 +148,10 @@ pub const SpirVOp = struct {
                 };
             },
             .OpTypeFloat => {
+                if (self.raw.wc() < 3) {
+                    return SpirVError.InvalidWC;
+                }
+
                 const fp_enconding: ?spv.SpvFpEncoding = if (self.operands.items.len > 2) @fromBackingInt(self.operands.items[2]) else null;
 
                 return SpirVIns{
@@ -125,6 +163,10 @@ pub const SpirVOp = struct {
                 };
             },
             .OpCompositeConstruct => {
+                if (self.raw.wc() < 3) {
+                    return SpirVError.InvalidWC;
+                }
+
                 const constituents: []const u32 = if (self.operands.items.len > 2) self.operands.items[2..] else &.{};
 
                 return SpirVIns{
@@ -132,6 +174,10 @@ pub const SpirVOp = struct {
                 };
             },
             .OpBranchConditional => {
+                if (self.raw.wc() < 4) {
+                    return SpirVError.InvalidWC;
+                }
+
                 const weights: []const u32 = if (self.operands.items.len > 3) self.operands.items[3..] else &.{};
 
                 return SpirVIns{
@@ -144,6 +190,10 @@ pub const SpirVOp = struct {
                 };
             },
             .OpTypeStruct => {
+                if (self.raw.wc() < 2) {
+                    return SpirVError.InvalidWC;
+                }
+
                 const members: []const u32 = if (self.operands.items.len > 1) self.operands.items[1..] else &.{};
 
                 return SpirVIns{
@@ -154,6 +204,10 @@ pub const SpirVOp = struct {
                 };
             },
             .OpFOrdLessThan => {
+                if (self.raw.wc() < 5) {
+                    return SpirVError.InvalidWC;
+                }
+
                 return SpirVIns{
                     .ford_less_than = .{
                         .result_type = self.operands.items[0],
@@ -164,6 +218,10 @@ pub const SpirVOp = struct {
                 };
             },
             .OpCompositeExtract => {
+                if (self.raw.wc() < 4) {
+                    return SpirVError.InvalidWC;
+                }
+
                 const indexes: []const u32 = if (self.operands.items.len > 3) self.operands.items[3..] else &.{};
 
                 return SpirVIns{
@@ -176,6 +234,10 @@ pub const SpirVOp = struct {
                 };
             },
             .OpVariable => {
+                if (self.raw.wc() < 4) {
+                    return SpirVError.InvalidWC;
+                }
+
                 const init: ?u32 = if (self.operands.items.len > 3) self.operands.items[3] else null;
 
                 return SpirVIns{
@@ -187,8 +249,11 @@ pub const SpirVOp = struct {
                     },
                 };
             },
-
             .OpTypePointer => {
+                if (self.raw.wc() < 4) {
+                    return SpirVError.InvalidWC;
+                }
+
                 return SpirVIns{
                     .type_pointer = .{
                         .result_id = self.operands.items[0],
@@ -198,6 +263,10 @@ pub const SpirVOp = struct {
                 };
             },
             .OpTypeInt => {
+                if (self.raw.wc() < 4) {
+                    return SpirVError.InvalidWC;
+                }
+
                 return SpirVIns{
                     .type_int = .{
                         .result_id = self.operands.items[0],
@@ -207,24 +276,40 @@ pub const SpirVOp = struct {
                 };
             },
             .OpTypeVoid => {
+                if (self.raw.wc() < 2) {
+                    return SpirVError.InvalidWC;
+                }
+
                 return SpirVIns{
                     .type_void = self.operands.items[0],
                 };
             },
 
             .OpTypeBool => {
+                if (self.raw.wc() < 2) {
+                    return SpirVError.InvalidWC;
+                }
+
                 return SpirVIns{
                     .type_bool = self.operands.items[0],
                 };
             },
 
             .OpBranch => {
+                if (self.raw.wc() < 2) {
+                    return SpirVError.InvalidWC;
+                }
+
                 return SpirVIns{
                     .branch = self.operands.items[0],
                 };
             },
 
             .OpAccessChain => {
+                if (self.raw.wc() < 4) {
+                    return SpirVError.InvalidWC;
+                }
+
                 const indexes: []const u32 = if (self.operands.items.len > 3) self.operands.items[3..] else &.{};
 
                 return SpirVIns{
@@ -238,6 +323,10 @@ pub const SpirVOp = struct {
             },
 
             .OpLoopMerge => {
+                if (self.raw.wc() < 4) {
+                    return SpirVError.InvalidWC;
+                }
+
                 const params: []const u32 = if (self.operands.items.len > 3) self.operands.items[3..] else &.{};
 
                 return SpirVIns{
@@ -251,8 +340,7 @@ pub const SpirVOp = struct {
             },
 
             .OpMemoryModel => {
-                if (self.raw.wc() != 3) {
-                    std.debug.print("Word Count Should be 3, but it is {}", .{self.raw.wc()});
+                if (self.raw.wc() < 3) {
                     return SpirVError.InvalidWC;
                 }
 
@@ -270,16 +358,28 @@ pub const SpirVOp = struct {
                 };
             },
             .OpFunctionEnd => {
+                if (self.raw.wc() < 1) {
+                    return SpirVError.InvalidWC;
+                }
+
                 return SpirVIns{
                     .function_end = {},
                 };
             },
             .OpReturn => {
+                if (self.raw.wc() < 1) {
+                    return SpirVError.InvalidWC;
+                }
+
                 return SpirVIns{
                     ._return = {},
                 };
             },
             .OpExtInstImport => {
+                if (self.raw.wc() < 3) {
+                    return SpirVError.InvalidWC;
+                }
+
                 const id = self.operands.items[0];
                 const raw = std.mem.sliceAsBytes(self.operands.items[1 .. self.raw.wc() - 2]);
 
@@ -291,6 +391,10 @@ pub const SpirVOp = struct {
                 };
             },
             .OpSpecConstantComposite => {
+                if (self.raw.wc() < 3) {
+                    return SpirVError.InvalidWC;
+                }
+
                 const constituents: []const u32 = if (self.operands.items.len > 2) self.operands.items[2..] else &.{};
 
                 return SpirVIns{
@@ -298,6 +402,10 @@ pub const SpirVOp = struct {
                 };
             },
             .OpIAdd => {
+                if (self.raw.wc() < 5) {
+                    return SpirVError.InvalidWC;
+                }
+
                 return SpirVIns{
                     .iadd = .{
                         .result_type = self.operands.items[0],
@@ -308,6 +416,10 @@ pub const SpirVOp = struct {
                 };
             },
             .OpSpecConstantOp => {
+                if (self.raw.wc() < 4) {
+                    return SpirVError.InvalidWC;
+                }
+
                 const operands: []const u32 = if (self.operands.items.len > 3) self.operands.items[3..] else &.{};
 
                 return SpirVIns{
@@ -320,6 +432,10 @@ pub const SpirVOp = struct {
                 };
             },
             .OpExtInst => {
+                if (self.raw.wc() < 5) {
+                    return SpirVError.InvalidWC;
+                }
+
                 const operands: []const u32 = if (self.operands.items.len > 4) self.operands.items[4..] else &.{};
 
                 return SpirVIns{
@@ -333,6 +449,10 @@ pub const SpirVOp = struct {
                 };
             },
             .OpMemberName => {
+                if (self.raw.wc() < 4) {
+                    return SpirVError.InvalidWC;
+                }
+
                 const raw = std.mem.sliceAsBytes(self.operands.items[2..]);
 
                 return SpirVIns{
@@ -344,11 +464,19 @@ pub const SpirVOp = struct {
                 };
             },
             .OpExtension => {
+                if (self.raw.wc() < 2) {
+                    return SpirVError.InvalidWC;
+                }
+
                 const raw = std.mem.sliceAsBytes(self.operands.items[0..]);
 
                 return SpirVIns{ .extension = raw[0..detect_spv_string_end(raw)] };
             },
             .OpEntryPoint => {
+                if (self.raw.wc() < 4) {
+                    return SpirVError.InvalidWC;
+                }
+
                 // WAIT!!!!!!!! MAGIC NUMBER DETECTED!!!!!!!!!!!!!!! THE 2 IS BECAUSE DE STRING STARTS AT POSITION 2
                 const name_len = detect_spv_string_end_operands(self.operands.items[2..]);
                 const name_end = name_len + 2;
@@ -367,6 +495,10 @@ pub const SpirVOp = struct {
                 };
             },
             .OpFunction => {
+                if (self.raw.wc() < 5) {
+                    return SpirVError.InvalidWC;
+                }
+
                 return SpirVIns{
                     .function = .{
                         .result_type = self.operands.items[0],
@@ -377,6 +509,10 @@ pub const SpirVOp = struct {
                 };
             },
             .OpSource => {
+                if (self.raw.wc() < 3) {
+                    return SpirVError.InvalidWC;
+                }
+
                 const source_language: spv.SpvSourceLanguage = @fromBackingInt(self.operands.items[0]);
                 const version = self.operands.items[1];
 
@@ -388,6 +524,10 @@ pub const SpirVOp = struct {
                 };
             },
             .OpConstantComposite => {
+                if (self.raw.wc() < 3) {
+                    return SpirVError.InvalidWC;
+                }
+
                 const constituents = if (self.operands.items.len > 2) self.operands.items[2..] else &.{};
 
                 return SpirVIns{
@@ -399,6 +539,10 @@ pub const SpirVOp = struct {
                 };
             },
             .OpSourceExtension => {
+                if (self.raw.wc() < 2) {
+                    return SpirVError.InvalidWC;
+                }
+
                 const raw = std.mem.sliceAsBytes(self.operands.items[0 .. self.raw.wc() - 1]);
 
                 return .{
@@ -406,6 +550,10 @@ pub const SpirVOp = struct {
                 };
             },
             .OpStore => {
+                if (self.raw.wc() < 3) {
+                    return SpirVError.InvalidWC;
+                }
+
                 return SpirVIns{
                     .store = .{
                         .pointer = self.operands.items[0],
@@ -414,6 +562,10 @@ pub const SpirVOp = struct {
                 };
             },
             .OpName => {
+                if (self.raw.wc() < 3) {
+                    return SpirVError.InvalidWC;
+                }
+
                 const raw = std.mem.sliceAsBytes(self.operands.items[1 .. self.raw.wc() - 1]);
 
                 return .{
@@ -421,6 +573,10 @@ pub const SpirVOp = struct {
                 };
             },
             .OpTypeArray => {
+                if (self.raw.wc() < 4) {
+                    return SpirVError.InvalidWC;
+                }
+
                 return SpirVIns{
                     .type_array = .{
                         .result_id = self.operands.items[0],
@@ -430,6 +586,10 @@ pub const SpirVOp = struct {
                 };
             },
             .OpMemberDecorate => {
+                if (self.raw.wc() < 4) {
+                    return SpirVError.InvalidWC;
+                }
+
                 const decoration: spv.SpvDecoration = @fromBackingInt(self.operands.items[2]);
 
                 return SpirVIns{
@@ -437,6 +597,10 @@ pub const SpirVOp = struct {
                 };
             },
             .OpDecorate => {
+                if (self.raw.wc() < 3) {
+                    return SpirVError.InvalidWC;
+                }
+
                 // NOTE: This behavior is used in other op so this should be in a function or something like that
                 const decoration: spv.SpvDecoration = @fromBackingInt(self.operands.items[1]);
 
@@ -449,6 +613,10 @@ pub const SpirVOp = struct {
                 };
             },
             .OpConstantNull => {
+                if (self.raw.wc() < 3) {
+                    return SpirVError.InvalidWC;
+                }
+
                 return SpirVIns{
                     .constant_null = .{
                         .result_type = self.operands.items[0],
@@ -457,6 +625,10 @@ pub const SpirVOp = struct {
                 };
             },
             .OpExecutionMode => {
+                if (self.raw.wc() < 3) {
+                    return SpirVError.InvalidWC;
+                }
+
                 const literals: []const u32 = if (self.operands.items.len > 2) self.operands.items[2..] else &.{};
 
                 return SpirVIns{
