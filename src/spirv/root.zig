@@ -81,6 +81,27 @@ pub const SpirVOp = struct {
                     .type_sampler = self.operands.items[0],
                 };
             },
+            .OpTypeImage => {
+                if (self.raw.wc < 9) {
+                    return SpirVError.InvalidWC;
+                }
+
+                const access_qualifier: ?spv.SpvAccessQualifier = if (self.operands.items.len > 8) @fromBackingInt(self.operands.items[8]) else null;
+
+                return SpirVIns{
+                    .type_image = .{
+                        .result_id = self.operands.items[0],
+                        .sampled_type = self.operands.items[1],
+                        .dim = @fromBackingInt(self.operands.items[2]),
+                        .depth = self.operands.items[3],
+                        .arrayed = self.operands.items[4],
+                        .ms = self.operands.items[5],
+                        .sampled = self.operands.items[6],
+                        .image_format = @fromBackingInt(self.operands.items[7]),
+                        .access_qualifier = access_qualifier,
+                    },
+                };
+            },
             .OpTypeFunction => {
                 const parameters: []const u32 = if (self.operands.items.len > 2) self.operands.items[2..] else &[_]u32{};
 

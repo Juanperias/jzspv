@@ -1373,6 +1373,23 @@ pub const SpvStorageClass = enum(u32) {
     StorageBuffer = 12,
 };
 
+pub const SpvAccessQualifier = enum(u32) {
+    ReadOnly = 0,
+    WriteOnly = 1,
+    ReadWrite = 2,
+};
+
+pub const SpvDim = enum(u32) {
+    Dim1D = 0,
+    Dim2D = 1,
+    Dim3D = 2,
+    DimCube = 3,
+    DimRect = 4,
+    DimBuffer = 5,
+    DimSubpassData = 6,
+    DimTileImageDataEXT = 7,
+};
+
 pub const SpvExecutionMode = enum(u32) {
     Invocations = 0,
     SpacingEqual = 1,
@@ -1409,6 +1426,16 @@ pub const SpvExecutionMode = enum(u32) {
     StencilRefReplacingEXT = 5027,
 };
 
+pub const SpvGroupOperation = enum(u32) {
+    Reduce = 0,
+    InclusiveScan = 1,
+    ExclusiveScan = 2,
+    ClusteredReduce = 3,
+    PartitionedReduceEXT = 4,
+    PartitionedInclusiveScanEXT = 5,
+    PartitionedExclusiveScanEXT = 6,
+};
+
 pub const SpvFunctionControl = enum(u32) {
     None = 0,
     Inline = 0x1,
@@ -1440,6 +1467,51 @@ pub const SpvLoopControl = enum(u32) {
     LoopCountALTERA = 0x1000000,
     MaxReinvocationDelayALTERA = 0x2000000,
     MultipleWaitQueuesQCOM = 0x10000000,
+};
+
+pub const SpvImageFormat = enum(u32) {
+    Unknown = 0,
+    Rgba32f = 1,
+    Rgba16f = 2,
+    R32f = 3,
+    Rgba8 = 4,
+    Rgba8Snorm = 5,
+    Rg32f = 6,
+    Rg16f = 7,
+    R11fG11fB10f = 8,
+    R16f = 9,
+    Rgba16 = 10,
+    Rgb10A2 = 11,
+    Rg16 = 12,
+    Rg8 = 13,
+    R16 = 14,
+    R8 = 15,
+    Rgba16Snorm = 16,
+    Rg16Snorm = 17,
+    Rg8Snorm = 18,
+    R16Snorm = 19,
+    R8Snorm = 20,
+    Rgba32i = 21,
+    Rgba16i = 22,
+    Rgba8i = 23,
+    R32i = 24,
+    Rg32i = 25,
+    Rg16i = 26,
+    Rg8i = 27,
+    R16i = 28,
+    R8i = 29,
+    Rgba32ui = 30,
+    Rgba16ui = 31,
+    Rgba8ui = 32,
+    R32ui = 33,
+    Rgb10a2ui = 34,
+    Rg32ui = 35,
+    Rg16ui = 36,
+    Rg8ui = 37,
+    R16ui = 38,
+    R8ui = 39,
+    R64ui = 40,
+    R64i = 41,
 };
 
 pub const DecorationExtraOperand = union(enum) {

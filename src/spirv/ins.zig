@@ -44,6 +44,17 @@ pub const SpirVIns = union(enum) {
         operand_1: u32,
         operand_2: u32,
     },
+    type_image: struct {
+        result_id: u32,
+        sampled_type: u32,
+        dim: spv.SpvDim,
+        depth: u32,
+        arrayed: u32,
+        ms: u32,
+        sampled: u32,
+        image_format: spv.SpvImageFormat,
+        access_qualifier: ?spv.SpvAccessQualifier,
+    },
     entry_point: struct {
         execution_model: spv.SpvExecutionModel,
         entry_point: u32,

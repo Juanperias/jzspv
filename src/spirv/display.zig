@@ -44,6 +44,24 @@ pub const DisplayCtx = struct {
             .type_sampler => |sampler| {
                 try writer.print("%{} = OpTypeSampler\n", .{sampler});
             },
+            .type_image => |img| {
+                try writer.print("%{} = OpTypeImage %{} {s} {} {} {} {} {s}", .{
+                    img.result_id,
+                    img.sampled_type,
+                    @tagName(img.dim)[3..],
+                    img.depth,
+                    img.arrayed,
+                    img.ms,
+                    img.sampled,
+                    @tagName(img.image_format),
+                });
+
+                if (img.access_qualifier) |aq| {
+                    try writer.print(" {s}", .{@tagName(aq)});
+                }
+
+                try writer.print("\n", .{});
+            },
             .type_bool => |v| {
                 try writer.print("%{} = OpTypeBool\n", .{v});
             },
