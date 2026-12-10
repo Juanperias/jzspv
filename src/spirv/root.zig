@@ -4,7 +4,7 @@ pub const spv = @import("enums.zig");
 pub const display = @import("display.zig");
 pub const SpirVIns = @import("ins.zig").SpirVIns;
 
-pub const SpirVError = error{ InvalidWC, WriteFailed };
+pub const SpirVError = error{ InvalidWC, WriteFailed, OutOfMemory };
 
 pub const SpirVOp = struct {
     raw: RawSpirVOp,
@@ -25,7 +25,7 @@ pub const SpirVOp = struct {
         _ = try file.readPositionalAll(io, std.mem.sliceAsBytes(self.operands.items), offset);
     }
 
-    pub fn decode(self: *SpirVOp) SpirVError!SpirVIns {
+    pub fn decode(self: *SpirVOp, types: *std.AutoHashMap(u32, spv.SpvConstType)) SpirVError!SpirVIns {
         switch (self.raw.opcode()) {
             .OpCapability => {
                 if (self.raw.wc() < 2) {
@@ -65,13 +65,53 @@ pub const SpirVOp = struct {
                     return SpirVError.InvalidWC;
                 }
 
+                // TODO(Juanperias): What if type does not exists?
+                const typ = types.get(self.operands.items[0]).?;
+                var val: spv.SpvConstVal = undefined;
+
+                switch (typ) {
+                    .int_u32 => {
+                        val = .{
+                            .int_u32 = self.operands.items[2],
+                        };
+                    },
+                    .int_u64 => {
+                        const lo: u64 = self.operands.items[2];
+                        const hi: u64 = self.operands.items[3];
+
+                        val = .{ .int_u64 = (lo << 32) | hi };
+                    },
+                    .int_i32 => {
+                        val = .{
+                            .int_i32 = @bitCast(self.operands.items[2]),
+                        };
+                    },
+                    .int_i64 => {
+                        const lo: u64 = self.operands.items[2];
+                        const hi: u64 = self.operands.items[3];
+
+                        val = .{ .int_i64 = @bitCast((lo << 32) | hi) };
+                    },
+                    .float_f32 => {
+                        val = .{
+                            .float_f32 = @bitCast(self.operands.items[2]),
+                        };
+                    },
+                    .float_f64 => {
+                        const lo: u64 = self.operands.items[2];
+                        const hi: u64 = self.operands.items[3];
+
+                        val = .{ .float_f64 = @bitCast((lo << 32) | hi) };
+                    },
+                }
+
                 return SpirVIns{
                     .constant = .{
                         .result_type = self.operands.items[0],
                         .result_id = self.operands.items[1],
                         // ...ups, this can take more than one word
                         // TODO(Juanperias): Detect type and read the words depending on the type
-                        .val = self.operands.items[2],
+                        .val = val,
                     },
                 };
             },
@@ -153,6 +193,18 @@ pub const SpirVOp = struct {
                 }
 
                 const fp_enconding: ?spv.SpvFpEncoding = if (self.operands.items.len > 2) @fromBackingInt(self.operands.items[2]) else null;
+                const width = self.operands.items[1];
+                const key = self.operands.items[0];
+
+                switch (width) {
+                    64 => {
+                        try types.put(key, .float_f64);
+                    },
+                    32 => {
+                        try types.put(key, .float_f32);
+                    },
+                    else => @panic("Unk size"),
+                }
 
                 return SpirVIns{
                     .type_float = .{
@@ -267,12 +319,31 @@ pub const SpirVOp = struct {
                     return SpirVError.InvalidWC;
                 }
 
-                return SpirVIns{
-                    .type_int = .{
-                        .result_id = self.operands.items[0],
-                        .width = self.operands.items[1],
-                        .signedness = self.operands.items[2],
+                const width = self.operands.items[1];
+                const signedness = self.operands.items[2];
+                const key = self.operands.items[0];
+
+                // TODO(Juanperias): better panic system!
+                switch (width) {
+                    64 => {
+                        if (signedness == 0) {
+                            try types.put(key, .int_u64);
+                        } else {
+                            try types.put(key, .int_i64);
+                        }
                     },
+                    32 => {
+                        if (signedness == 0) {
+                            try types.put(key, .int_u32);
+                        } else {
+                            try types.put(key, .int_i32);
+                        }
+                    },
+                    else => @panic("Unk size"),
+                }
+
+                return SpirVIns{
+                    .type_int = .{ .result_id = key, .width = width, .signedness = signedness },
                 };
             },
             .OpTypeVoid => {
@@ -582,6 +653,22 @@ pub const SpirVOp = struct {
                         .result_id = self.operands.items[0],
                         .element_type = self.operands.items[1],
                         .length = self.operands.items[2],
+                    },
+                };
+            },
+            .OpFunctionCall => {
+                if (self.raw.wc() < 4) {
+                    return SpirVError.InvalidWC;
+                }
+
+                const args: []const u32 = if (self.operands.items.len > 3) self.operands.items[3..] else &.{};
+
+                return SpirVIns{
+                    .function_call = .{
+                        .result_type = self.operands.items[0],
+                        .result_id = self.operands.items[1],
+                        .function = self.operands.items[2],
+                        .args = args,
                     },
                 };
             },

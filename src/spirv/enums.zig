@@ -1445,6 +1445,28 @@ pub const SpvFunctionControl = enum(u32) {
     OptNoneEXT = 0x10000,
 };
 
+pub const SpvConstType = enum {
+    int_u32,
+    int_u64,
+
+    int_i32,
+    int_i64,
+
+    float_f32,
+    float_f64,
+};
+
+pub const SpvConstVal = union(SpvConstType) {
+    int_u32: u32,
+    int_u64: u64,
+
+    int_i32: i32,
+    int_i64: i64,
+
+    float_f32: f32,
+    float_f64: f64,
+};
+
 pub const SpvLoopControl = enum(u32) {
     None = 0x0,
     Unroll = 0x1,

@@ -53,6 +53,9 @@ pub fn main(init: std.process.Init) !void {
     var display_ctx = spirv.display.DisplayCtx.init(allocator);
     defer display_ctx.deinit();
 
+    var types = std.AutoHashMap(u32, spirv.spv.SpvConstType).init(allocator);
+    defer types.deinit();
+
     while (offset < len) {
         _ = try file.readPositionalAll(init.io, std.mem.asBytes(&raw_op), offset);
 
@@ -65,7 +68,7 @@ pub fn main(init: std.process.Init) !void {
 
         try op.feed(init.io, file, offset + @sizeOf(spirv.RawSpirVOp));
 
-        const ins = try op.decode();
+        const ins = try op.decode(&types);
 
         try display_ctx.print(ins, output);
         offset += op.raw.wc() * 4;

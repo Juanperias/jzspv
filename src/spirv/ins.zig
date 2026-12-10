@@ -26,6 +26,12 @@ pub const SpirVIns = union(enum) {
         result_id: u32,
         constituents: []const u32,
     },
+    function_call: struct {
+        result_type: u32,
+        result_id: u32,
+        function: u32,
+        args: []const u32,
+    },
     iadd: struct {
         result_type: u32,
         result_id: u32,
@@ -140,7 +146,7 @@ pub const SpirVIns = union(enum) {
     constant: struct {
         result_type: u32,
         result_id: u32,
-        val: u32,
+        val: spv.SpvConstVal,
     },
     function: struct {
         result_type: u32,

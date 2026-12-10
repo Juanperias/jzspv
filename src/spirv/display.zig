@@ -41,6 +41,15 @@ pub const DisplayCtx = struct {
 
                 try writer.print("\n", .{});
             },
+            .function_call => |func| {
+                try writer.print("%{} = OpFunctionCall %{} %{}", .{ func.result_id, func.result_type, func.function });
+
+                for (func.args) |arg| {
+                    try writer.print(" %{}", .{arg});
+                }
+
+                try writer.print("\n", .{});
+            },
             .type_sampler => |sampler| {
                 try writer.print("%{} = OpTypeSampler\n", .{sampler});
             },
@@ -105,8 +114,11 @@ pub const DisplayCtx = struct {
                 try writer.print("%{} = OpFunction %{} {s} %{}\n", .{ func.result_id, func.result_type, @tagName(func.function_control), func.function_type });
             },
             .constant => |con| {
-                // TODO(Juanperias): Detect type of the literal value
-                try writer.print("%{} = OpConstant %{} {}\n", .{ con.result_id, con.result_type, con.val });
+                try writer.print("%{} = OpConstant %{}", .{ con.result_id, con.result_type });
+
+                switch (con.val) {
+                    inline else => |val| try writer.print(" {}\n", .{val}),
+                }
             },
             .branch_conditional => |cond| {
                 try writer.print("OpBranchConditional %{} %{} %{}", .{ cond.condition, cond.true_label, cond.false_label });
