@@ -60,6 +60,7 @@ pub const SpirVOp = struct {
                     },
                 };
             },
+
             .OpConstant => {
                 if (self.raw.wc() < 4) {
                     return SpirVError.InvalidWC;
@@ -70,9 +71,19 @@ pub const SpirVOp = struct {
                 var val: spv.SpvConstVal = undefined;
 
                 switch (typ) {
+                    .int_u8 => {
+                        val = .{
+                            .int_u8 = @intCast(self.operands.items[2]),
+                        };
+                    },
                     .int_u32 => {
                         val = .{
                             .int_u32 = self.operands.items[2],
+                        };
+                    },
+                    .int_u16 => {
+                        val = .{
+                            .int_u16 = @intCast(self.operands.items[2]),
                         };
                     },
                     .int_u64 => {
@@ -84,6 +95,27 @@ pub const SpirVOp = struct {
                     .int_i32 => {
                         val = .{
                             .int_i32 = @bitCast(self.operands.items[2]),
+                        };
+                    },
+                    .int_i8 => {
+                        const tmp: i32 = @bitCast(self.operands.items[2]);
+
+                        val = .{
+                            .int_i8 = @intCast(tmp),
+                        };
+                    },
+                    .int_i16 => {
+                        const tmp: i32 = @bitCast(self.operands.items[2]);
+
+                        val = .{
+                            .int_i16 = @intCast(tmp),
+                        };
+                    },
+                    .float_f16 => {
+                        const tmp: f32 = @bitCast(self.operands.items[2]);
+
+                        val = .{
+                            .float_f16 = @floatCast(tmp),
                         };
                     },
                     .int_i64 => {
@@ -200,10 +232,16 @@ pub const SpirVOp = struct {
                     64 => {
                         try types.put(key, .float_f64);
                     },
+                    16 => {
+                        try types.put(key, .float_f16);
+                    },
                     32 => {
                         try types.put(key, .float_f32);
                     },
-                    else => @panic("Unk size"),
+                    else => |size| {
+                        std.debug.print("Unk float size {}\n", .{size});
+                        std.process.exit(1);
+                    },
                 }
 
                 return SpirVIns{
@@ -332,6 +370,20 @@ pub const SpirVOp = struct {
                             try types.put(key, .int_i64);
                         }
                     },
+                    16 => {
+                        if (signedness == 0) {
+                            try types.put(key, .int_u16);
+                        } else {
+                            try types.put(key, .int_i16);
+                        }
+                    },
+                    8 => {
+                        if (signedness == 0) {
+                            try types.put(key, .int_u8);
+                        } else {
+                            try types.put(key, .int_i8);
+                        }
+                    },
                     32 => {
                         if (signedness == 0) {
                             try types.put(key, .int_u32);
@@ -339,7 +391,10 @@ pub const SpirVOp = struct {
                             try types.put(key, .int_i32);
                         }
                     },
-                    else => @panic("Unk size"),
+                    else => |size| {
+                        std.debug.print("Unk size {}\n", .{size});
+                        std.process.exit(1);
+                    },
                 }
 
                 return SpirVIns{
