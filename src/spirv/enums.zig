@@ -1,3 +1,5 @@
+const std = @import("std");
+
 pub const SpvOpCode = enum(u16) {
     OpNop = 0,
     OpUndef = 1,
@@ -1561,28 +1563,61 @@ pub const SpvConstVal = union(SpvConstType) {
     float_f64: f64,
 };
 
-pub const SpvLoopControl = enum(u32) {
-    None = 0x0,
-    Unroll = 0x1,
-    DontUnroll = 0x2,
-    DependencyInfinite = 0x4,
-    DependencyLength = 0x8,
-    MinIterations = 0x10,
-    MaxIterations = 0x20,
-    IterationMultiple = 0x40,
-    PeelCount = 0x80,
-    PartialCount = 0x100,
-    InitiationIntervalALTERA = 0x10000,
-    MaxConcurrencyALTERA = 0x20000,
-    DependencyArrayALTERA = 0x40000,
-    PipelineEnableALTERA = 0x80000,
-    LoopCoalesceALTERA = 0x100000,
-    MaxInterleavingALTERA = 0x200000,
-    SpeculatedIterationsALTERA = 0x400000,
-    NoFusionALTERA = 0x800000,
-    LoopCountALTERA = 0x1000000,
-    MaxReinvocationDelayALTERA = 0x2000000,
-    MultipleWaitQueuesQCOM = 0x10000000,
+pub const SpvLoopControl = packed struct(u32) {
+    Unroll: u1 = 0,
+    DontUnroll: u1 = 0,
+    DependencyInfinite: u1 = 0,
+    DependencyLength: u1 = 0,
+    MinIterations: u1 = 0,
+    MaxIterations: u1 = 0,
+    IterationMultiple: u1 = 0,
+    PeelCount: u1 = 0,
+    PartialCount: u1 = 0,
+    _pad_9_15: u7 = 0,
+    InitiationIntervalALTERA: u1 = 0,
+    MaxConcurrencyALTERA: u1 = 0,
+    DependencyArrayALTERA: u1 = 0,
+    PipelineEnableALTERA: u1 = 0,
+    LoopCoalesceALTERA: u1 = 0,
+    MaxInterleavingALTERA: u1 = 0,
+    SpeculatedIterationsALTERA: u1 = 0,
+    NoFusionALTERA: u1 = 0,
+    LoopCountALTERA: u1 = 0,
+    MaxReinvocationDelayALTERA: u1 = 0,
+    _pad_26_27: u2 = 0,
+    MultipleWaitQueuesQCOM: u1 = 0,
+    _pad_29_31: u3 = 0,
+
+    pub fn fromRaw(raw: u32) @This() {
+        return @bitCast(raw);
+    }
+
+    pub fn toRaw(self: @This()) u32 {
+        return @bitCast(self);
+    }
+
+    pub fn format(
+        self: @This(),
+        writer: anytype,
+    ) !void {
+        var first = true;
+        inline for (
+            @typeInfo(@This()).@"struct".field_names,
+            @typeInfo(@This()).@"struct".field_types,
+        ) |field_name, field_type| {
+            if (field_name[0] != '_' and field_type == u1) {
+                if (@field(self, field_name) == 1) {
+                    if (!first) try writer.writeAll("|");
+                    try writer.writeAll(field_name);
+                    first = false;
+                }
+            }
+        }
+
+        if (first) {
+            try writer.writeAll("None");
+        }
+    }
 };
 
 pub const SpvImageFormat = enum(u32) {

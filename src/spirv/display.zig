@@ -108,7 +108,7 @@ pub const DisplayCtx = struct {
                 try writer.print("%{} = OpConstantFalse %{}\n", .{ con.result_id, con.result_type });
             },
             .loop_merge => |lm| {
-                try writer.print("OpLoopMerge %{} %{} {s}", .{ lm.merge_block, lm.continue_target, @tagName(lm.loop_control) });
+                try writer.print("OpLoopMerge %{} %{} {f}", .{ lm.merge_block, lm.continue_target, lm.loop_control });
 
                 for (lm.loop_control_params) |param| {
                     try writer.print(" {}", .{param});
