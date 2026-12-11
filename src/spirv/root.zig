@@ -60,7 +60,22 @@ pub const SpirVOp = struct {
                     },
                 };
             },
-
+            .OpConstantTrue => {
+                return SpirVIns{
+                    .constant_true = .{
+                        .result_type = self.operands.items[0],
+                        .result_id = self.operands.items[1],
+                    },
+                };
+            },
+            .OpConstantFalse => {
+                return SpirVIns{
+                    .constant_false = .{
+                        .result_type = self.operands.items[0],
+                        .result_id = self.operands.items[1],
+                    },
+                };
+            },
             .OpConstant => {
                 if (self.raw.wc() < 4) {
                     return SpirVError.InvalidWC;

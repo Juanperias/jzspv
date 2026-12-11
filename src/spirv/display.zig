@@ -101,6 +101,12 @@ pub const DisplayCtx = struct {
             .member_name => |member| {
                 try writer.print("OpMemberName %{} {} \"{s}\"\n", .{ member.type, member.member, member.name });
             },
+            .constant_true => |con| {
+                try writer.print("%{} = OpConstantTrue %{}\n", .{ con.result_id, con.result_type });
+            },
+            .constant_false => |con| {
+                try writer.print("%{} = OpConstantFalse %{}\n", .{ con.result_id, con.result_type });
+            },
             .loop_merge => |lm| {
                 try writer.print("OpLoopMerge %{} %{} {s}", .{ lm.merge_block, lm.continue_target, @tagName(lm.loop_control) });
 
