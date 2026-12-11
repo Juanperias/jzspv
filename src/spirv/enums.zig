@@ -1435,6 +1435,22 @@ pub const SpvStorageClass = enum(u32) {
     AtomicCounter = 10,
     Image = 11,
     StorageBuffer = 12,
+    TileImageEXT = 4172,
+    TileAttachmentQCOM = 4491,
+    NodePayloadAMDX = 5068,
+    CallableDataKHR = 5328,
+    IncomingCallableDataKHR = 5329,
+    RayPayloadKHR = 5338,
+    HitAttributeKHR = 5339,
+    IncomingRayPayloadKHR = 5342,
+    ShaderRecordBufferKHR = 5343,
+    PhysicalStorageBuffer = 5349,
+    HitObjectAttributeNV = 5385,
+    TaskPayloadWorkgroupEXT = 5402,
+    HitObjectAttributeEXT = 5411,
+    CodeSectionINTEL = 5605,
+    DeviceOnlyALTERA = 5936,
+    HostOnlyALTERA = 5937,
 };
 
 pub const SpvAccessQualifier = enum(u32) {
