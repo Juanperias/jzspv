@@ -769,6 +769,16 @@ pub const SpirVOp = struct {
                     },
                 };
             },
+            .OpFMul => {
+                return SpirVIns{
+                    .fmul = .{
+                        .result_type = self.operands.items[0],
+                        .result_id = self.operands.items[1],
+                        .operand_1 = self.operands.items[2],
+                        .operand_2 = self.operands.items[3],
+                    },
+                };
+            },
             .OpConstantNull => {
                 if (self.raw.wc() < 3) {
                     return SpirVError.InvalidWC;

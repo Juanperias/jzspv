@@ -58,6 +58,12 @@ pub const SpirVIns = union(enum) {
         operand_1: u32,
         operand_2: u32,
     },
+    fmul: struct {
+        result_type: u32,
+        result_id: u32,
+        operand_1: u32,
+        operand_2: u32,
+    },
     type_image: struct {
         result_id: u32,
         sampled_type: u32,

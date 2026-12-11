@@ -116,6 +116,9 @@ pub const DisplayCtx = struct {
 
                 try writer.print("\n", .{});
             },
+            .fmul => |fmul| {
+                try writer.print("%{} = OpFMul %{} %{} %{}\n", .{ fmul.result_id, fmul.result_type, fmul.operand_1, fmul.operand_2 });
+            },
             .function => |func| {
                 try writer.print("%{} = OpFunction %{} {s} %{}\n", .{ func.result_id, func.result_type, @tagName(func.function_control), func.function_type });
             },
