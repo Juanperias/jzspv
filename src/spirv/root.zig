@@ -189,6 +189,18 @@ pub const SpirVOp = struct {
                     },
                 };
             },
+            .OpTypeSampledImage => {
+                if (self.raw.wc() < 3) {
+                    return SpirVError.InvalidWC;
+                }
+
+                return SpirVIns{
+                    .type_sampled_image = .{
+                        .result_id = self.operands.items[0],
+                        .image_type = self.operands.items[1],
+                    },
+                };
+            },
             .OpTypeSampler => {
                 if (self.raw.wc() < 2) {
                     return SpirVError.InvalidWC;
@@ -315,6 +327,20 @@ pub const SpirVOp = struct {
 
                 return SpirVIns{
                     .ford_less_than = .{
+                        .result_type = self.operands.items[0],
+                        .result_id = self.operands.items[1],
+                        .operand_1 = self.operands.items[2],
+                        .operand_2 = self.operands.items[3],
+                    },
+                };
+            },
+            .OpIEqual => {
+                if (self.raw.wc() < 5) {
+                    return SpirVError.InvalidWC;
+                }
+
+                return SpirVIns{
+                    .iequal = .{
                         .result_type = self.operands.items[0],
                         .result_id = self.operands.items[1],
                         .operand_1 = self.operands.items[2],

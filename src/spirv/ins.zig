@@ -64,6 +64,10 @@ pub const SpirVIns = union(enum) {
         operand_1: u32,
         operand_2: u32,
     },
+    type_sampled_image: struct {
+        result_id: u32,
+        image_type: u32,
+    },
     type_image: struct {
         result_id: u32,
         sampled_type: u32,
@@ -196,6 +200,12 @@ pub const SpirVIns = union(enum) {
         indexes: []const u32,
     },
     ford_less_than: struct {
+        result_type: u32,
+        result_id: u32,
+        operand_1: u32,
+        operand_2: u32,
+    },
+    iequal: struct {
         result_type: u32,
         result_id: u32,
         operand_1: u32,

@@ -41,6 +41,9 @@ pub const DisplayCtx = struct {
 
                 try writer.print("\n", .{});
             },
+            .type_sampled_image => |sampled| {
+                try writer.print("%{} = OpTypeSampledImage %{}\n", .{ sampled.result_id, sampled.image_type });
+            },
             .function_call => |func| {
                 try writer.print("%{} = OpFunctionCall %{} %{}", .{ func.result_id, func.result_type, func.function });
 
@@ -149,6 +152,9 @@ pub const DisplayCtx = struct {
             },
             .iadd => |iadd| {
                 try writer.print("%{} = OpIAdd %{} %{} %{}\n", .{ iadd.result_id, iadd.result_type, iadd.operand_1, iadd.operand_2 });
+            },
+            .iequal => |iequal| {
+                try writer.print("%{} = OpIEqual %{} %{} %{}\n", .{ iequal.result_id, iequal.result_type, iequal.operand_1, iequal.operand_2 });
             },
             .spec_constant_op => |spec| {
                 const opcode_name = @tagName(spec.opcode);
