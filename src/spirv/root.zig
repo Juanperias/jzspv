@@ -83,81 +83,12 @@ pub const SpirVOp = struct {
 
                 // TODO(Juanperias): What if type does not exists?
                 const typ = types.get(self.operands.items[0]).?;
-                var val: spv.SpvConstVal = undefined;
-
-                switch (typ) {
-                    .int_u8 => {
-                        val = .{
-                            .int_u8 = @intCast(self.operands.items[2]),
-                        };
-                    },
-                    .int_u32 => {
-                        val = .{
-                            .int_u32 = self.operands.items[2],
-                        };
-                    },
-                    .int_u16 => {
-                        val = .{
-                            .int_u16 = @intCast(self.operands.items[2]),
-                        };
-                    },
-                    .int_u64 => {
-                        const lo: u64 = self.operands.items[2];
-                        const hi: u64 = self.operands.items[3];
-
-                        val = .{ .int_u64 = (lo << 32) | hi };
-                    },
-                    .int_i32 => {
-                        val = .{
-                            .int_i32 = @bitCast(self.operands.items[2]),
-                        };
-                    },
-                    .int_i8 => {
-                        const tmp: i32 = @bitCast(self.operands.items[2]);
-
-                        val = .{
-                            .int_i8 = @intCast(tmp),
-                        };
-                    },
-                    .int_i16 => {
-                        const tmp: i32 = @bitCast(self.operands.items[2]);
-
-                        val = .{
-                            .int_i16 = @intCast(tmp),
-                        };
-                    },
-                    .float_f16 => {
-                        const tmp: f32 = @bitCast(self.operands.items[2]);
-
-                        val = .{
-                            .float_f16 = @floatCast(tmp),
-                        };
-                    },
-                    .int_i64 => {
-                        const lo: u64 = self.operands.items[2];
-                        const hi: u64 = self.operands.items[3];
-
-                        val = .{ .int_i64 = @bitCast((lo << 32) | hi) };
-                    },
-                    .float_f32 => {
-                        val = .{
-                            .float_f32 = @bitCast(self.operands.items[2]),
-                        };
-                    },
-                    .float_f64 => {
-                        const lo: u64 = self.operands.items[2];
-                        const hi: u64 = self.operands.items[3];
-
-                        val = .{ .float_f64 = @bitCast((lo << 32) | hi) };
-                    },
-                }
+                const val: spv.SpvConstVal = get_constant_val(typ, self.operands.items, 2);
 
                 return SpirVIns{
                     .constant = .{
                         .result_type = self.operands.items[0],
                         .result_id = self.operands.items[1],
-                        // ...ups, this can take more than one word
-                        // TODO(Juanperias): Detect type and read the words depending on the type
                         .val = val,
                     },
                 };
@@ -984,6 +915,88 @@ pub fn get_extra_operand(decoration: spv.SpvDecoration, operands: []u32, offset:
     }
 
     return extra_op;
+}
+
+pub fn get_constant_val(typ: spv.SpvConstType, operands: []const u32, off: usize) spv.SpvConstVal {
+    var val: spv.SpvConstVal = undefined;
+
+    switch (typ) {
+        .int_u8 => {
+            val = .{
+                .int_u8 = @intCast(operands[off]),
+            };
+        },
+        .int_i8 => {
+            const tmp: i32 = @bitCast(operands[off]);
+
+            val = .{
+                .int_i8 = @intCast(tmp),
+            };
+        },
+
+        .int_u16 => {
+            val = .{
+                .int_u16 = @intCast(operands[off]),
+            };
+        },
+        .int_i16 => {
+            const tmp: i32 = @bitCast(operands[off]);
+
+            val = .{
+                .int_i16 = @intCast(tmp),
+            };
+        },
+
+        .float_f16 => {
+            const tmp: f32 = @bitCast(operands[off]);
+
+            val = .{
+                .float_f16 = @floatCast(tmp),
+            };
+        },
+
+        .int_u32 => {
+            val = .{
+                .int_u32 = operands[off],
+            };
+        },
+
+        .int_i32 => {
+            val = .{
+                .int_i32 = @bitCast(operands[off]),
+            };
+        },
+
+        .float_f32 => {
+            val = .{
+                .float_f32 = @bitCast(operands[off]),
+            };
+        },
+
+        .int_u64 => {
+            // LE-ASYCS: Little Endian As You Can See
+            const lo: u64 = operands[off];
+            const hi: u64 = operands[off + 1];
+
+            val = .{ .int_u64 = (hi << 32) | lo };
+        },
+
+        .int_i64 => {
+            const lo: u64 = operands[off];
+            const hi: u64 = operands[off + 1];
+
+            val = .{ .int_i64 = @bitCast((hi << 32) | lo) };
+        },
+
+        .float_f64 => {
+            const lo: u64 = operands[off];
+            const hi: u64 = operands[off + 1];
+
+            val = .{ .float_f64 = @bitCast((hi << 32) | lo) };
+        },
+    }
+
+    return val;
 }
 
 pub fn detect_spv_string_end(spv_str: []const u8) usize {

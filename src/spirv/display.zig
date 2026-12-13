@@ -20,6 +20,10 @@ pub const DisplayCtx = struct {
             .capability => |cap| {
                 try writer.print("OpCapability {s}\n", .{@tagName(cap)});
             },
+            .spec_constant => |spec| {
+                _ = spec;
+                try writer.print("OpSpecConstant is ??\n", .{});
+            },
             .memory_model => |mem| {
                 try writer.print("OpMemoryModel {s} {s}\n", .{ @tagName(mem.addr), @tagName(mem.mem) });
             },

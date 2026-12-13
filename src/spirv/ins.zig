@@ -52,6 +52,7 @@ pub const SpirVIns = union(enum) {
         opcode: spv.SpvOpCode,
         operands: []const u32,
     },
+    spec_constant: struct { result_type: u32, result_id: u32, value: spv.SpvConstVal },
     fadd: struct {
         result_type: u32,
         result_id: u32,
