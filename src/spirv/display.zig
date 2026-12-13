@@ -20,10 +20,6 @@ pub const DisplayCtx = struct {
             .capability => |cap| {
                 try writer.print("OpCapability {s}\n", .{@tagName(cap)});
             },
-            .spec_constant => |spec| {
-                _ = spec;
-                try writer.print("OpSpecConstant is ??\n", .{});
-            },
             .memory_model => |mem| {
                 try writer.print("OpMemoryModel {s} {s}\n", .{ @tagName(mem.addr), @tagName(mem.mem) });
             },
@@ -133,6 +129,13 @@ pub const DisplayCtx = struct {
                 try writer.print("%{} = OpConstant %{}", .{ con.result_id, con.result_type });
 
                 switch (con.val) {
+                    inline else => |val| try writer.print(" {}\n", .{val}),
+                }
+            },
+            .spec_constant => |spec| {
+                try writer.print("%{} = OpSpecConstant %{}", .{ spec.result_id, spec.result_type });
+
+                switch (spec.value) {
                     inline else => |val| try writer.print(" {}\n", .{val}),
                 }
             },

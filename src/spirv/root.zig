@@ -93,6 +93,22 @@ pub const SpirVOp = struct {
                     },
                 };
             },
+            .OpSpecConstant => {
+                if (self.raw.wc() < 4) {
+                    return SpirVError.InvalidWC;
+                }
+
+                const typ = types.get(self.operands.items[0]).?;
+                const val: spv.SpvConstVal = get_constant_val(typ, self.operands.items, 2);
+
+                return SpirVIns{
+                    .spec_constant = .{
+                        .result_type = self.operands.items[0],
+                        .result_id = self.operands.items[1],
+                        .value = val,
+                    },
+                };
+            },
             .OpFAdd => {
                 if (self.raw.wc() < 5) {
                     return SpirVError.InvalidWC;
