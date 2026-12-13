@@ -14,6 +14,14 @@ pub const SpirVIns = union(enum) {
         instruction: u32,
         operands: []const u32,
     },
+    spec_constant_true: struct {
+        result_type: u32,
+        result_id: u32,
+    },
+    spec_constant_false: struct {
+        result_type: u32,
+        result_id: u32,
+    },
     extension: []const u8,
     source: struct { source_lang: spv.SpvSourceLanguage, version: u32 },
     source_extension: []const u8,

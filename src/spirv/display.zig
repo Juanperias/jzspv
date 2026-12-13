@@ -148,6 +148,12 @@ pub const DisplayCtx = struct {
 
                 try writer.print("\n", .{});
             },
+            .spec_constant_false => |spec| {
+                try writer.print("%{} = OpSpecConstantFalse %{}\n", .{ spec.result_id, spec.result_type });
+            },
+            .spec_constant_true => |spec| {
+                try writer.print("%{} = OpSpecConstantTrue %{}\n", .{ spec.result_id, spec.result_type });
+            },
             .spec_constant_composite => |spec| {
                 try writer.print("%{} = OpSpecConstantComposite %{}", .{ spec.result_id, spec.result_type });
 

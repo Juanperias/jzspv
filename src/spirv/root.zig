@@ -109,6 +109,30 @@ pub const SpirVOp = struct {
                     },
                 };
             },
+            .OpSpecConstantTrue => {
+                if (self.raw.wc() < 3) {
+                    return SpirVError.InvalidWC;
+                }
+
+                return SpirVIns{
+                    .spec_constant_true = .{
+                        .result_type = self.operands.items[0],
+                        .result_id = self.operands.items[1],
+                    },
+                };
+            },
+            .OpSpecConstantFalse => {
+                if (self.raw.wc() < 3) {
+                    return SpirVError.InvalidWC;
+                }
+
+                return SpirVIns{
+                    .spec_constant_false = .{
+                        .result_type = self.operands.items[0],
+                        .result_id = self.operands.items[1],
+                    },
+                };
+            },
             .OpFAdd => {
                 if (self.raw.wc() < 5) {
                     return SpirVError.InvalidWC;
