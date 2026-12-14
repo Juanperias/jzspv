@@ -16,6 +16,8 @@ pub const DisplayCtx = struct {
 
     pub fn print(self: *DisplayCtx, ins: spirv.SpirVIns, writer: *std.Io.Writer) !void {
         _ = self;
+        try writer.writeByte('\t');
+
         switch (ins) {
             .capability => |cap| {
                 try writer.print("OpCapability {s}\n", .{@tagName(cap)});
@@ -52,6 +54,9 @@ pub const DisplayCtx = struct {
                 }
 
                 try writer.print("\n", .{});
+            },
+            .logical_and => |log| {
+                try writer.print("%{} = OpLogicalAnd %{} %{} %{}\n", .{ log.result_id, log.result_type, log.operand_1, log.operand_2 });
             },
             .type_sampler => |sampler| {
                 try writer.print("%{} = OpTypeSampler\n", .{sampler});
