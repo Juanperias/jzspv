@@ -25,6 +25,9 @@ pub const DisplayCtx = struct {
             .memory_model => |mem| {
                 try writer.print("OpMemoryModel {s} {s}\n", .{ @tagName(mem.addr), @tagName(mem.mem) });
             },
+            .bitcast => |bitcast| {
+                try writer.print("%{} = OpBitcast %{} %{}\n", .{ bitcast.result_id, bitcast.result_type, bitcast.operand });
+            },
             .label => |label| {
                 try writer.print("%{} = OpLabel\n", .{label});
             },

@@ -28,6 +28,11 @@ pub const SpirVIns = union(enum) {
         operand_1: u32,
         operand_2: u32,
     },
+    bitcast: struct {
+        result_type: u32,
+        result_id: u32,
+        operand: u32,
+    },
     extension: []const u8,
     source: struct { source_lang: spv.SpvSourceLanguage, version: u32 },
     source_extension: []const u8,

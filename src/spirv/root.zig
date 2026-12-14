@@ -133,6 +133,19 @@ pub const SpirVOp = struct {
                     },
                 };
             },
+            .OpBitcast => {
+                if (self.raw.wc() < 4) {
+                    return SpirVError.InvalidWC;
+                }
+
+                return SpirVIns{
+                    .bitcast = .{
+                        .result_type = self.operands.items[0],
+                        .result_id = self.operands.items[1],
+                        .operand = self.operands.items[2],
+                    },
+                };
+            },
             .OpLogicalAnd => {
                 if (self.raw.wc() < 5) {
                     return SpirVError.InvalidWC;
