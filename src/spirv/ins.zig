@@ -33,6 +33,7 @@ pub const SpirVIns = union(enum) {
         result_id: u32,
         operand: u32,
     },
+    return_value: u32,
     extension: []const u8,
     source: struct { source_lang: spv.SpvSourceLanguage, version: u32 },
     source_extension: []const u8,

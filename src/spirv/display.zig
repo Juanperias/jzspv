@@ -28,6 +28,9 @@ pub const DisplayCtx = struct {
             .bitcast => |bitcast| {
                 try writer.print("%{} = OpBitcast %{} %{}\n", .{ bitcast.result_id, bitcast.result_type, bitcast.operand });
             },
+            .return_value => |ret| {
+                try writer.print("OpReturnValue %{}\n", .{ret});
+            },
             .label => |label| {
                 try writer.print("%{} = OpLabel\n", .{label});
             },

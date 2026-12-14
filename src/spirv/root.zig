@@ -146,6 +146,15 @@ pub const SpirVOp = struct {
                     },
                 };
             },
+            .OpReturnValue => {
+                if (self.raw.wc() < 2) {
+                    return SpirVError.InvalidWC;
+                }
+
+                return SpirVIns{
+                    .return_value = self.operands.items[0],
+                };
+            },
             .OpLogicalAnd => {
                 if (self.raw.wc() < 5) {
                     return SpirVError.InvalidWC;
