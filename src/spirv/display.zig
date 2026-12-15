@@ -28,11 +28,17 @@ pub const DisplayCtx = struct {
             .bitcast => |bitcast| {
                 try writer.print("%{} = OpBitcast %{} %{}\n", .{ bitcast.result_id, bitcast.result_type, bitcast.operand });
             },
+            .image_query_size => |img| {
+                try writer.print("%{} = OpImageQuerySize %{} %{}\n", .{ img.result_id, img.result_type, img.image });
+            },
             .return_value => |ret| {
                 try writer.print("OpReturnValue %{}\n", .{ret});
             },
             .label => |label| {
                 try writer.print("%{} = OpLabel\n", .{label});
+            },
+            .image_query_size_lod => |lod| {
+                try writer.print("%{} = OpImageQuerySizeLod %{} %{} %{}\n", .{ lod.result_id, lod.result_type, lod.image, lod.level_of_detail });
             },
             .ford_less_than => |ford_less| {
                 try writer.print("%{} = OpFOrdLessThan %{} %{} %{}", .{ ford_less.result_id, ford_less.result_type, ford_less.operand_1, ford_less.operand_2 });

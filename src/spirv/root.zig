@@ -93,6 +93,16 @@ pub const SpirVOp = struct {
                     },
                 };
             },
+            .OpImageQueryLod => {
+                return SpirVIns{
+                    .image_query_size_lod = .{
+                        .result_type = self.operands.items[0],
+                        .result_id = self.operands.items[1],
+                        .image = self.operands.items[2],
+                        .level_of_detail = self.operands.items[3],
+                    },
+                };
+            },
             .OpSpecConstant => {
                 if (self.raw.wc() < 4) {
                     return SpirVError.InvalidWC;
@@ -143,6 +153,19 @@ pub const SpirVOp = struct {
                         .result_type = self.operands.items[0],
                         .result_id = self.operands.items[1],
                         .operand = self.operands.items[2],
+                    },
+                };
+            },
+            .OpImageQuerySize => {
+                if (self.raw.wc() < 4) {
+                    return SpirVError.InvalidWC;
+                }
+
+                return SpirVIns{
+                    .image_query_size = .{
+                        .result_type = self.operands.items[0],
+                        .result_id = self.operands.items[1],
+                        .image = self.operands.items[2],
                     },
                 };
             },

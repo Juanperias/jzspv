@@ -14,6 +14,17 @@ pub const SpirVIns = union(enum) {
         instruction: u32,
         operands: []const u32,
     },
+    image_query_size: struct {
+        result_type: u32,
+        result_id: u32,
+        image: u32,
+    },
+    image_query_size_lod: struct {
+        result_type: u32,
+        result_id: u32,
+        image: u32,
+        level_of_detail: u32,
+    },
     spec_constant_true: struct {
         result_type: u32,
         result_id: u32,
