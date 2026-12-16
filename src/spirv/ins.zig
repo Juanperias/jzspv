@@ -29,6 +29,11 @@ pub const SpirVIns = union(enum) {
         result_type: u32,
         result_id: u32,
     },
+    snegate: struct {
+        result_type: u32,
+        result_id: u32,
+        operand: u32,
+    },
     select: struct {
         result_type: u32,
         result_id: u32,

@@ -103,6 +103,9 @@ pub const DisplayCtx = struct {
 
                 try writer.print("\n", .{});
             },
+            .snegate => |negate| {
+                try writer.print("%{} = OpSNegate %{} %{}\n", .{ negate.result_id, negate.result_type, negate.operand });
+            },
             .type_bool => |v| {
                 try writer.print("%{} = OpTypeBool\n", .{v});
             },
