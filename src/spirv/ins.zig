@@ -19,6 +19,12 @@ pub const SpirVIns = union(enum) {
         result_id: u32,
         image: u32,
     },
+    bitwise_xor: struct {
+        result_type: u32,
+        result_id: u32,
+        operand_1: u32,
+        operand_2: u32,
+    },
     select: struct {
         result_type: u32,
         result_id: u32,

@@ -59,7 +59,7 @@ pub const DisplayCtx = struct {
                 try writer.print("\n", .{});
             },
             .select => |select| {
-                try writer.print("%{} = OpSelect %{} %{} %{} %{}", .{ select.result_id, select.result_type, select.condition, select.obj_1, select.obj_2 });
+                try writer.print("%{} = OpSelect %{} %{} %{} %{}\n", .{ select.result_id, select.result_type, select.condition, select.obj_1, select.obj_2 });
             },
             .type_sampled_image => |sampled| {
                 try writer.print("%{} = OpTypeSampledImage %{}\n", .{ sampled.result_id, sampled.image_type });
@@ -75,6 +75,9 @@ pub const DisplayCtx = struct {
             },
             .logical_and => |log| {
                 try writer.print("%{} = OpLogicalAnd %{} %{} %{}\n", .{ log.result_id, log.result_type, log.operand_1, log.operand_2 });
+            },
+            .bitwise_xor => |xor| {
+                try writer.print("%{} = OpBitwiseXor %{} %{} %{}\n", .{ xor.result_id, xor.result_type, xor.operand_1, xor.operand_2 });
             },
             .type_sampler => |sampler| {
                 try writer.print("%{} = OpTypeSampler\n", .{sampler});
