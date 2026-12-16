@@ -107,6 +107,21 @@ pub const SpirVOp = struct {
                     },
                 };
             },
+            .OpSelect => {
+                if (self.raw.wc() < 6) {
+                    return SpirVError.InvalidWC;
+                }
+
+                return SpirVIns{
+                    .select = .{
+                        .result_type = self.operands.items[0],
+                        .result_id = self.operands.items[1],
+                        .condition = self.operands.items[2],
+                        .obj_1 = self.operands.items[3],
+                        .obj_2 = self.operands.items[4],
+                    },
+                };
+            },
             .OpImageQueryLod => {
                 if (self.raw.wc() < 5) {
                     return SpirVError.InvalidWC;

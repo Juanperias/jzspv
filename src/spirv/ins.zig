@@ -19,6 +19,13 @@ pub const SpirVIns = union(enum) {
         result_id: u32,
         image: u32,
     },
+    select: struct {
+        result_type: u32,
+        result_id: u32,
+        condition: u32,
+        obj_1: u32,
+        obj_2: u32,
+    },
     image_query_size_lod: struct {
         result_type: u32,
         result_id: u32,

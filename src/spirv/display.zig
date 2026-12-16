@@ -58,6 +58,9 @@ pub const DisplayCtx = struct {
 
                 try writer.print("\n", .{});
             },
+            .select => |select| {
+                try writer.print("%{} = OpSelect %{} %{} %{} %{}", .{ select.result_id, select.result_type, select.condition, select.obj_1, select.obj_2 });
+            },
             .type_sampled_image => |sampled| {
                 try writer.print("%{} = OpTypeSampledImage %{}\n", .{ sampled.result_id, sampled.image_type });
             },
