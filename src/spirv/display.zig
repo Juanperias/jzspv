@@ -82,6 +82,9 @@ pub const DisplayCtx = struct {
             .type_sampler => |sampler| {
                 try writer.print("%{} = OpTypeSampler\n", .{sampler});
             },
+            .function_parameter => |param| {
+                try writer.print("%{} = OpFunctionParameter %{}\n", .{ param.result_id, param.result_type });
+            },
             .type_image => |img| {
                 try writer.print("%{} = OpTypeImage %{} {s} {} {} {} {} {s}", .{
                     img.result_id,

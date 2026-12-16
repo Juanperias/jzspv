@@ -25,6 +25,10 @@ pub const SpirVIns = union(enum) {
         operand_1: u32,
         operand_2: u32,
     },
+    function_parameter: struct {
+        result_type: u32,
+        result_id: u32,
+    },
     select: struct {
         result_type: u32,
         result_id: u32,
