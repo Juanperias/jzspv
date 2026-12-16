@@ -93,7 +93,25 @@ pub const SpirVOp = struct {
                     },
                 };
             },
+            .OpSLessThan => {
+                if (self.raw.wc() < 5) {
+                    return SpirVError.InvalidWC;
+                }
+
+                return SpirVIns{
+                    .sless_than = .{
+                        .result_type = self.operands.items[0],
+                        .result_id = self.operands.items[1],
+                        .operand_1 = self.operands.items[2],
+                        .operand_2 = self.operands.items[3],
+                    },
+                };
+            },
             .OpImageQueryLod => {
+                if (self.raw.wc() < 5) {
+                    return SpirVError.InvalidWC;
+                }
+
                 return SpirVIns{
                     .image_query_size_lod = .{
                         .result_type = self.operands.items[0],

@@ -40,6 +40,9 @@ pub const DisplayCtx = struct {
             .image_query_size_lod => |lod| {
                 try writer.print("%{} = OpImageQuerySizeLod %{} %{} %{}\n", .{ lod.result_id, lod.result_type, lod.image, lod.level_of_detail });
             },
+            .sless_than => |sless| {
+                try writer.print("%{} = OpSLessThan %{} %{} %{}\n", .{ sless.result_id, sless.result_type, sless.operand_1, sless.operand_2 });
+            },
             .ford_less_than => |ford_less| {
                 try writer.print("%{} = OpFOrdLessThan %{} %{} %{}", .{ ford_less.result_id, ford_less.result_type, ford_less.operand_1, ford_less.operand_2 });
             },

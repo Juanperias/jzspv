@@ -25,6 +25,12 @@ pub const SpirVIns = union(enum) {
         image: u32,
         level_of_detail: u32,
     },
+    sless_than: struct {
+        result_type: u32,
+        result_id: u32,
+        operand_1: u32,
+        operand_2: u32,
+    },
     spec_constant_true: struct {
         result_type: u32,
         result_id: u32,
