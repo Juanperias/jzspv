@@ -79,6 +79,9 @@ pub const DisplayCtx = struct {
             .bitwise_xor => |xor| {
                 try writer.print("%{} = OpBitwiseXor %{} %{} %{}\n", .{ xor.result_id, xor.result_type, xor.operand_1, xor.operand_2 });
             },
+            .bitwise_or => |bit_or| {
+                try writer.print("%{} = OpBitwiseOr %{} %{} %{}\n", .{ bit_or.result_id, bit_or.result_type, bit_or.operand_1, bit_or.operand_2 });
+            },
             .type_sampler => |sampler| {
                 try writer.print("%{} = OpTypeSampler\n", .{sampler});
             },
